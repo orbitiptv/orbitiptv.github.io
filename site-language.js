@@ -3,6 +3,20 @@
   const root = new URL('.', document.currentScript.src);
   const names = {en:'English',sl:'Slovenščina',de:'Deutsch',it:'Italiano',hr:'Hrvatski',bs:'Bosanski',sr:'Српски',fr:'Français',sq:'Shqip',mk:'Македонски'};
   let language = new URLSearchParams(location.search).get('lang');
+  const home = document.documentElement.dataset.home;
+  function homeURL(code) {
+    const url = new URL(location.href);
+    url.pathname = code === 'en' ? '/' : '/orbit-' + code + '.html';
+    url.searchParams.delete('lang');
+    return url.href;
+  }
+  if (home) {
+    if (language && Object.hasOwn(names,language)) {
+      location.replace(homeURL(language));
+      return;
+    }
+    language = home;
+  }
   if (!language) { try { language = localStorage.getItem('orbit-language'); } catch {} }
   if (!names[language]) language = 'en';
   window.orbitLanguage = language;
@@ -55,12 +69,19 @@
     if(!event.target.matches('.orbit-site-language'))return;
     event.stopImmediatePropagation();const code=event.target.value;if(!names[code])return;
     try{localStorage.setItem('orbit-language',code)}catch{}
+    if(home){location.assign(homeURL(code));return;}
     const url=new URL(location.href);url.searchParams.set('lang',code);location.assign(url.href);
   },true);
   // The language remains shareable and survives navigation even if storage is blocked.
   document.addEventListener('click',event=>{
-    const anchor=event.target.closest('a[href]');if(!anchor||anchor.hasAttribute('download')||anchor.getAttribute('href').startsWith('#'))return;
+    const anchor=event.target.closest('a[href]');if(!anchor||anchor.hasAttribute("hreflang")||anchor.hasAttribute('download')||anchor.getAttribute('href').startsWith('#'))return;
     const url=new URL(anchor.href);if(url.origin!==location.origin||/\.(?:apk|exe|zip|dmg|mp4|pdf|png|webp)$/i.test(url.pathname))return;
+    if(url.pathname==='/'||url.pathname==='/index.html'){
+      url.pathname=language==='en'?'/':'/orbit-'+language+'.html';
+      url.searchParams.delete('lang');
+      anchor.href=url.href;
+      return;
+    }
     url.searchParams.set('lang',language);anchor.href=url.href;
   },true);
   async function init(){
@@ -69,7 +90,7 @@
       const responses=await Promise.all([fetch(new URL('site-english.json?v=20260926',root)),language==='en'?null:fetch(new URL('locales/'+language+'.json?v=20260926',root))]);
       if(!responses[0].ok||responses[1]&&!responses[1].ok)throw Error('Translation unavailable');
       english=await responses[0].json();dictionary=responses[1]?await responses[1].json():{};
-      apply(document.body);document.title=translate(document.title);document.documentElement.lang=language;selectors();
+      apply(document.body);if(!home)document.title=translate(document.title);document.documentElement.lang=language;selectors();
       const observer=new MutationObserver(records=>{observer.disconnect();for(const record of records){if(record.type==='characterData')apply(record.target);else for(const node of record.addedNodes)apply(node)}observe()});
       const observe=()=>observer.observe(document.body,{childList:true,subtree:true,characterData:true});observe();
       window.dispatchEvent(new CustomEvent('orbit:language-ready',{detail:{language}}));
