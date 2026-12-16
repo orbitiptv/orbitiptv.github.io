@@ -15,8 +15,8 @@
   });
   const footer = document.querySelector('body > footer, body > .footer');
   if (footer) {
-    const routes = [['Home',''],['Pricing','#pricing'],['Lion OTT','lion-ott.html'],['Videos','#videos'],['Reseller','reseller.html'],['Channel List','channel-list/'],['Sports','sports.html'],['VPN','vpn.html'],['Player Downloads','orbit-player-downloads/'],['Installation','Installation-Guide/'],['Payment Center','Payment-Center/'],['FAQ','#faq'],['Support','#support']];
-    const nav = document.createElement('nav'); nav.className = 'orbit-footer-links'; nav.setAttribute('aria-label','Explore OrbitTV');
+    const routes=[['Home',''],['Pricing','#pricing'],['Players','#lion-players'],['Channels','channel-list/'],['Sports','sports.html'],['VPN','vpn.html'],['Support','#support']];
+    const nav = document.createElement('nav'); nav.className = 'orbit-footer-links'; nav.setAttribute('aria-label','Explore Lion OTT');
     const existing = new Set([...footer.querySelectorAll('a')].map(a => a.href.replace(/index\.html(?=#|$)/,'')));
     for (const [label,path] of routes) { const href = new URL(path || './', root).href; if (existing.has(href)) continue; const a=document.createElement('a');a.href=href;a.textContent=label;nav.append(a); }
     if(nav.childElementCount) footer.append(nav);

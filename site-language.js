@@ -77,8 +77,7 @@
     const anchor=event.target.closest('a[href]');if(!anchor||anchor.hasAttribute("hreflang")||anchor.hasAttribute('download')||anchor.getAttribute('href').startsWith('#'))return;
     const url=new URL(anchor.href);if(url.origin!==location.origin||/\.(?:apk|exe|zip|dmg|mp4|pdf|png|webp)$/i.test(url.pathname))return;
     if(url.pathname==='/'||url.pathname==='/index.html'){
-      url.pathname=language==='en'?'/':'/orbit-'+language+'.html';
-      url.searchParams.delete('lang');
+      url.pathname='/';url.searchParams.set('lang',language);
       anchor.href=url.href;
       return;
     }

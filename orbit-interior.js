@@ -6,8 +6,8 @@
   main.id=main.id||'main-content';
   const skip=document.createElement('a');skip.className='orbit-skip';skip.href='#'+main.id;skip.textContent='Skip to content';document.body.prepend(skip);
  }
- const routes=[['Home',''],['TV & entertainment','#tv-entertainment'],['Channel catalog','channel-list/'],['Sports','sports.html'],['Player downloads','orbit-player-downloads/'],['Installation','Installation-Guide/'],['Smart TVs','Installation-Guide/smart-tvs/'],['VPN','vpn.html'],['Resellers','reseller.html'],['Support','#support']];
- const nav=document.createElement('nav');nav.className='orbit-route-nav';nav.setAttribute('aria-label','Explore OrbitTV');
+ const routes=[['Home',''],['Pricing','#pricing'],['Players','#lion-players'],['Channels','channel-list/'],['Sports','sports.html'],['VPN','vpn.html'],['Support','#support']];
+ const nav=document.createElement('nav');nav.className='orbit-route-nav';nav.setAttribute('aria-label','Explore Lion OTT');
  routes.forEach(([name,path])=>{const a=document.createElement('a');a.href=new URL(path||'./',root);a.textContent=name;if(!path.includes('#')&&new URL(a.href).pathname===location.pathname)a.setAttribute('aria-current','page');nav.append(a);});
  const header=document.querySelector('body > header,body > .nav,body > .site-header');
  if(header)header.after(nav);else if(main)main.before(nav);
